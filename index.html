@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LIMINAL DRIFT ― 第零階層・無終徘徊 ―</title>
+    <meta
+      name="description"
+      content="敵も目的もない。全15階層の超広大なリミナルスペースをただ静かに徘徊する超リアル3Dウォークゲーム。"
+    />
+    <meta name="theme-color" content="#070a0f" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LIMINAL DRIFT ― 第零階層・無終徘徊 ―" />
+    <meta
+      property="og:description"
+      content="敵は一切いない。全15階層の超広大なリミナルスペースを四方へどこまでも徘徊する実写級3Dリミナル空間ゲーム。"
+    />
+    <meta property="og:image" content="./ogp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LIMINAL DRIFT ― 第零階層・無終徘徊 ―" />
+    <meta
+      name="twitter:description"
+      content="敵も制限時間もない。全15階層の超広大な境界空間を静かに彷徨い続ける実写級3Dリミナルスペース探索ゲーム。"
+    />
+    <meta name="twitter:image" content="./ogp.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@500;700;900&family=Shippori+Mincho:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #070a0f;
+        color: #f1f5f9;
+        user-select: none;
+      }
+    </style>
+    <script type="module" crossorigin src="./assets/index-D-8yDe5N.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BGJt0aJe.css">
+  </head>
+  <body>
+    <main class="viewport-root">
+      <canvas id="webgl-canvas"></canvas>
+
+      <!-- PURE 1998 HANDYCAM / MINIDV LIVE FOOTAGE VIEWFINDER (ZERO GAME UI CLUTTER!) -->
+      <div class="cam-frame" id="cam-frame" style="display: none" aria-hidden="true"></div>
+
+      <!-- ULTRA-FAINT POINTER-LOCK WHISPER (Disappears immediately once exploring!) -->
+      <div class="lock-prompt" id="lock-prompt" style="display: none">
+        クリックで視点操作 · [V] 𝕏投稿 · [H] OSD切替 · [ESC] メニュー
+      </div>
+
+      <!-- LEVEL / REALM TRANSITION INTERTITLE -->
+      <div class="level-banner" id="level-banner">
+        <div class="lb-title" id="lb-title">LEVEL 00</div>
+        <div class="lb-sub" id="lb-sub"></div>
+      </div>
+
+      <!-- SUBTLE HINT -->
+      <div class="action-hint" id="action-hint"></div>
+
+      <!-- AUTHENTIC 1998 SONY HANDYCAM / VHS CAMCORDER OSD ONLY -->
+      <header class="hud-top" id="hud-top" style="display: none">
+        <div class="hud-rec-block">
+          <div class="rec-line">
+            <span class="rec-dot"></span>
+            <span class="rec-tag" id="hud-rec-tag">REC</span>
+            <span class="rec-sp">SP</span>
+            <span class="rec-clock" id="hud-clock">00:00:00</span>
+          </div>
+        </div>
+
+        <div class="cam-batt-block" aria-hidden="true">
+          <span class="cam-audio-tag">16BIT</span>
+          <span class="cam-batt-icon"><i></i><i></i><i></i><i></i></span>
+        </div>
+      </header>
+
+      <footer class="hud-bottom" id="hud-bottom" style="display: none">
+        <div class="cam-date-stamp">
+          <span class="cam-date-main">NOV. 04 1998</span>
+          <span class="cam-date-time" id="hud-tape-clock">03:14:00 AM</span>
+        </div>
+      </footer>
+
+      <!-- STARK ATMOSPHERIC LIMINAL TITLE OVERLAY -->
+      <section class="title-overlay" id="title-overlay">
+        <div class="title-scrim"></div>
+        <div class="title-top">
+          <div class="title-cam-id">
+            <span class="rec-dot"></span>
+            <span>CAM-01 // LEVEL ZERO ARCHIVE // ENDLESS 3D WALK</span>
+          </div>
+          <div class="title-top-btns">
+            <button type="button" class="title-ghost-btn" id="btn-title-filter">映像：1998 BODYCAM</button>
+            <button type="button" class="title-ghost-btn" id="btn-title-mute">音：ON</button>
+          </div>
+        </div>
+
+        <div class="title-stage">
+          <div class="title-head">
+            <div class="title-kicker">無終徘徊 3D リミナルスペース探索</div>
+            <h1 class="title-wordmark">LIMINAL DRIFT</h1>
+            <div class="title-rule"></div>
+            <p class="title-sub">
+              敵も、制限時間も、ゲームオーバーもない。<br />
+              全15階層、四方へ果てなく続く境界空間をただ静かに彷徨い続ける。
+            </p>
+          </div>
+
+          <div class="title-actions">
+            <button type="button" class="cta-primary" id="btn-continue" style="display: none">
+              <span>続きから徘徊する</span>
+              <small id="btn-continue-meta">RESUME TAPE</small>
+            </button>
+            <button type="button" class="cta-primary" id="btn-start">
+              <span id="btn-start-label">徘徊を始める</span>
+              <small id="btn-start-sub">LEVEL 00 · ENTER LIMINAL SPACE</small>
+            </button>
+            <button type="button" class="cta-secondary" id="btn-title-share">
+              <span>𝕏 記録をポスト</span>
+              <small>X POST CARD 1200×630</small>
+            </button>
+          </div>
+        </div>
+
+        <footer class="title-footer">
+          <div id="title-record-line">最長歩行 0m · 踏破区画 0 · 発見階層 1 / 15</div>
+          <div>WASD 徘徊 / SHIFT 早歩き / SPACE 跳躍 / C しゃがみ / F ライト / V 𝕏投稿 / H OSD切替</div>
+        </footer>
+      </section>
+
+      <!-- MODAL BACKDROP (PAUSE / X POST STUDIO) -->
+      <div class="modal-backdrop" id="modal-backdrop"></div>
+
+      <!-- STAGE 15 CLEAR: AUTHENTIC 1998 MINIDV TAPE-END / RETURN TO SURFACE ENDING SCREEN -->
+      <section class="ending-overlay" id="ending-overlay" aria-hidden="true">
+        <div class="end-dawn-veil" aria-hidden="true"></div>
+        <div class="end-scanlines" aria-hidden="true"></div>
+
+        <div class="end-top">
+          <div class="end-transport">
+            <span class="end-dot"></span>
+            <span>STOP ■ &nbsp; TAPE END // CH-01</span>
+          </div>
+          <div class="end-clear-tag" id="end-clear-tag">ARCHIVE COMPLETE // CLEAR #1</div>
+        </div>
+
+        <div class="end-stage">
+          <div class="end-kicker">FINAL ARCHIVE // LEVEL 14 CLEARED</div>
+          <h2 class="end-title">境界空間からの帰還</h2>
+          <div class="end-subcode">END OF TAPE — RETURNED TO SURFACE</div>
+          <div class="end-rule"></div>
+
+          <p class="end-epilogue">
+            階段の扉を押し開けた先で、蛍光灯の唸りは静かに途切れた。<br />
+            湿った硝子と霧の匂いは薄れ、夜明け前の冷たい空気が頬に触れる。<br />
+            ── 磁気テープの記録は、ここで終わっている。
+          </p>
+
+          <div class="end-stats" aria-label="踏破記録">
+            <div class="end-stat-card">
+              <span class="end-stat-label">踏破時間</span>
+              <strong class="end-stat-val" id="end-stat-time">00:00:00</strong>
+            </div>
+            <div class="end-stat-card">
+              <span class="end-stat-label">総歩行距離</span>
+              <strong class="end-stat-val" id="end-stat-dist">0m</strong>
+            </div>
+            <div class="end-stat-card">
+              <span class="end-stat-label">踏破区画</span>
+              <strong class="end-stat-val" id="end-stat-areas">0</strong>
+            </div>
+            <div class="end-stat-card">
+              <span class="end-stat-label">発見階層</span>
+              <strong class="end-stat-val" id="end-stat-levels">1 / 15</strong>
+            </div>
+          </div>
+
+          <div class="end-actions">
+            <button type="button" class="cta-primary end-cta-dawn" id="btn-end-share">
+              <span>𝕏 記録をポストする</span>
+              <small>X POST CARD 1200×630</small>
+            </button>
+            <button type="button" class="cta-secondary" id="btn-end-title">
+              <span>タイトルへ戻る</span>
+              <small>RETURN TO ARCHIVE</small>
+            </button>
+            <button type="button" class="cta-secondary" id="btn-end-restart">
+              <span>最初から徘徊する</span>
+              <small>LEVEL 00 · NEW WALK</small>
+            </button>
+          </div>
+        </div>
+
+        <footer class="end-bottom">
+          <span>NOV. 04 1998 // DAYBREAK</span>
+          <span>END OF TAPE ···</span>
+        </footer>
+      </section>
+
+      <!-- AUTHENTIC 1998 MINIDV / TAPE-SEEK LOADING SCREEN -->
+      <div class="loading-overlay" id="loading-overlay" aria-live="polite" aria-hidden="true">
+        <div class="ld-scanlines" aria-hidden="true"></div>
+        <div class="ld-top">
+          <div class="ld-rec">
+            <span class="ld-dot"></span>
+            <span id="ld-mode-tag">TAPE SEEK // CH-01</span>
+          </div>
+          <div class="ld-sp">SP &nbsp; 16BIT</div>
+        </div>
+        <div class="ld-center">
+          <div class="ld-code" id="ld-code">ARCHIVE // CH-01</div>
+          <div class="ld-title" id="ld-title">LEVEL 00</div>
+          <div class="ld-bar-track">
+            <div class="ld-bar-fill" id="ld-bar-fill"></div>
+          </div>
+          <div class="ld-meta">
+            <span class="ld-status" id="ld-status">境界空間を読み込み中...</span>
+            <span class="ld-pct" id="ld-pct">0%</span>
+          </div>
+        </div>
+        <div class="ld-bottom">
+          <span>NOV. 04 1998</span>
+          <span>TRACKING ···</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
